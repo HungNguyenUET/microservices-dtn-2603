@@ -1,0 +1,43 @@
+# MicroShop - moi truong local
+#
+#   Moi service tu build image tu Dockerfile trong thu muc cua no (multi-stage, khong can build jar truoc).
+#   Chay core:            docker compose up -d --build
+#   Chay kem monitoring:  docker compose --profile observability up -d --build
+#   Xoa sach (ca data):   docker compose --profile observability down -v
+#
+# Port tren may host:
+#   8080 api-gateway (UI + /api)   9000 auth-service (trang login SSO)   8081 product-service (Swagger)
+#   8090 kafka-ui                  9092 kafka      6379 redis
+#   Postgres (moi service 1 instance): 5432 auth-db, 5433 product-db, 5434 order-db,
+#                                      5435 payment-db, 5436 notification-db
+#   observability: 3000 grafana, 9090 prometheus, 5601 kibana, 9200 elasticsearch
+
+name: microshop
+
+# Cau hinh chung cho 5 Postgres. Moi service co 1 instance rieng (Database per service):
+# container, volume, user, password deu tach biet -> service A khong the "nhin" thay data cua B.
+x-postgres: &postgres
+  image: postgres:18
+  restart: unless-stopped
+  mem_limit: 256m
+  healthcheck:
+    test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+    interval: 5s
+    timeout: 3s
+    retries: 20
+
+services:
+  # ---------------------------------------------------------------- databases (1 service = 1 Postgres)
+  # Moi DB 1 port host khac nhau: de chay service trong IDE hoac mo bang DBeaver/pgAdmin.
+
+  product-db:
+    <<: *postgres
+    environment:
+      POSTGRES_DB: product_db
+      POSTGRES_USER: product_svc
+      POSTGRES_PASSWORD: product_pwd
+    ports: ["5433:5432"]
+    volumes: [product-db-data:/var/lib/postgresql]
+
+volumes:
+  product-db-data:
