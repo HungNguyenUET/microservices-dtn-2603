@@ -1,6 +1,8 @@
 package vti.dtn.auth_service.entity;
 
 import jakarta.persistence.*;
+import lombok.Getter;
+import org.springframework.web.bind.annotation.GetMapping;
 import vti.dtn.auth_service.common.AuthProvider;
 import vti.dtn.auth_service.common.Role;
 
@@ -9,6 +11,7 @@ import java.util.EnumSet;
 import java.util.Set;
 import java.util.UUID;
 
+@Getter
 @Entity
 @Table(name = "app_user")
 public class AppUser {
