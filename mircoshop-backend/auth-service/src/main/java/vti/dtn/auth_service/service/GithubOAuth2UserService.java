@@ -12,6 +12,7 @@ import org.springframework.security.oauth2.core.OAuth2AuthenticationException;
 import org.springframework.security.oauth2.core.user.DefaultOAuth2User;
 import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import vti.dtn.auth_service.common.AuthProvider;
 import vti.dtn.auth_service.common.Role;
 import vti.dtn.auth_service.config.AdminPolicy;
@@ -37,6 +38,7 @@ public class GithubOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
     }
 
     @Override
+    @Transactional
     public @Nullable OAuth2User loadUser(OAuth2UserRequest request) throws OAuth2AuthenticationException {
         OAuth2User github = delegate.loadUser(request);
         String githubId = String.valueOf(github.getAttributes().get("id"));
