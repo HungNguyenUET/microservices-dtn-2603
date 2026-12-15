@@ -1,8 +1,10 @@
 package vti.dtn.auth_service.entity;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
 import vti.dtn.auth_service.common.AuthProvider;
 import vti.dtn.auth_service.common.Role;
@@ -14,6 +16,7 @@ import java.util.UUID;
 
 @Getter
 @Entity
+@NoArgsConstructor(access = AccessLevel.PROTECTED)
 @AllArgsConstructor
 @Table(name = "app_user")
 public class AppUser {

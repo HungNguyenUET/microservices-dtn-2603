@@ -1,5 +1,6 @@
 package vti.dtn.gateway_service.config;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.convert.converter.Converter;
@@ -29,6 +30,7 @@ import org.springframework.security.web.server.util.matcher.ServerWebExchangeMat
 import reactor.core.publisher.Mono;
 import vti.dtn.gateway_service.handler.OidcLogoutHandler;
 
+import java.net.URI;
 import java.util.Set;
 
 @Configuration
@@ -72,6 +74,12 @@ public class SecurityConfig {
         var resolver = new DefaultServerOAuth2AuthorizationRequestResolver(registrations);
         resolver.setAuthorizationRequestCustomizer(OAuth2AuthorizationRequestCustomizers.withPkce());
         return resolver;
+    }
+
+    @Bean
+    OidcLogoutHandler oidcLogoutHandler(@Value("${microshop.auth.public-url}") String authPublicUrl,
+                                        @Value("${microshop.gateway.public-url}") String gatewayPublicUrl) {
+        return new OidcLogoutHandler(URI.create(authPublicUrl + "/connect/logout"), gatewayPublicUrl + "/");
     }
 
     /** Goi bang Bearer token (Postman): doc claim "roles" trong access token. */

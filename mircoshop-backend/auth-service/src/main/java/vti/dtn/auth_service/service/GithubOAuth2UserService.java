@@ -39,7 +39,7 @@ public class GithubOAuth2UserService implements OAuth2UserService<OAuth2UserRequ
     @Override
     public @Nullable OAuth2User loadUser(OAuth2UserRequest request) throws OAuth2AuthenticationException {
         OAuth2User github = delegate.loadUser(request);
-        String githubId = String.valueOf(github.getAttribute("id"));
+        String githubId = String.valueOf(github.getAttributes().get("id"));
         String login = (String) github.getAttributes().get("login");
 
         AppUser user = users.findByProviderAndProviderUserId(AuthProvider.GITHUB, githubId)
