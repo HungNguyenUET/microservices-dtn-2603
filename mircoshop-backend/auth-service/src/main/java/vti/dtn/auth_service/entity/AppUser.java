@@ -1,6 +1,7 @@
 package vti.dtn.auth_service.entity;
 
 import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
 import lombok.Getter;
 import org.springframework.web.bind.annotation.GetMapping;
 import vti.dtn.auth_service.common.AuthProvider;
@@ -13,6 +14,7 @@ import java.util.UUID;
 
 @Getter
 @Entity
+@AllArgsConstructor
 @Table(name = "app_user")
 public class AppUser {
 
@@ -55,4 +57,39 @@ public class AppUser {
     @Column(name = "role")
     private Set<Role> roles = EnumSet.noneOf(Role.class);
 
+    private AppUser(String username, AuthProvider provider, Set<Role> roles) {
+        this.id = UUID.randomUUID();
+        this.username = username;
+        this.provider = provider;
+        this.roles = EnumSet.copyOf(roles);
+        this.createdAt = Instant.now();
+    }
+
+    public static AppUser github(String username, String githubId, Set<Role> roles) {
+        AppUser user = new AppUser(username, AuthProvider.GITHUB, roles);
+        user.providerUserId = githubId;
+        return user;
+    }
+
+    /** Dong bo profile tu GitHub moi lan dang nhap. */
+    public void updateProfile(String displayName, String email, String avatarUrl) {
+        this.displayName = displayName;
+        this.email = email;
+        this.avatarUrl = avatarUrl;
+    }
+
+    public void markLogin() {
+        this.lastLoginAt = Instant.now();
+    }
+
+    public void changeRoles(Set<Role> newRoles) {
+        this.roles = EnumSet.copyOf(newRoles);
+    }
+
+    public static AppUser local(String username, String displayName, String passwordHash, Set<Role> roles) {
+        AppUser user = new AppUser(username, AuthProvider.LOCAL, roles);
+        user.displayName = displayName;
+        user.passwordHash = passwordHash;
+        return user;
+    }
 }
